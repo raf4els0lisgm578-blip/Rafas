@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INTEGRALES POR SUSTITUCIÓN</title>
+    <style>
+        :root {
+            --bg-color: #fcf9f0;
+            --container-bg: #fffffb;
+            --primary-yellow: #e6c280;
+            --dark-yellow: #66502b;
+            --light-yellow: #f7ebd3;
+            --border-color: #f2e9d9;
+            --text-color: #423826;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(102, 80, 43, 0.06);
+            max-width: 580px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            color: var(--dark-yellow);
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 24px;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #997d4a;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--light-yellow);
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            color: var(--dark-yellow);
+            background-color: #fff;
+        }
+
+        button.btn-integrar {
+            background-color: var(--primary-yellow);
+            color: var(--dark-yellow);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .ejemplos-container {
+            margin-bottom: 20px;
+            background-color: #fffdf7;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px dashed var(--primary-yellow);
+        }
+
+        .botones-ejemplo {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-ejemplo {
+            background-color: #fff;
+            border: 1px solid var(--light-yellow);
+            color: var(--dark-yellow);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-ejemplo:hover {
+            background-color: var(--light-yellow);
+        }
+
+        .resultado-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-left: 4px solid var(--primary-yellow);
+            background-color: #fffdf9;
+            border-radius: 0 8px 8px 0;
+            display: none;
+        }
+
+        /* Contenedores de pasos estructurados */
+        .seccion-paso {
+            margin-bottom: 20px;
+        }
+
+        .titulo-paso {
+            font-weight: bold;
+            font-size: 14px;
+            color: #997d4a;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bloque-operacion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            flex-wrap: wrap;
+        }
+
+        .flecha {
+            color: #997d4a;
+            font-weight: bold;
+        }
+
+        .caja-mat {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #fcf6e8;
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: var(--dark-yellow);
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Estructura para fracciones limpias */
+        .fraccion {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            vertical-align: middle;
+            padding: 0 4px;
+        }
+
+        .numerador {
+            border-bottom: 2px solid var(--dark-yellow);
+            padding-bottom: 2px;
+            width: 100%;
+        }
+
+        .denominador {
+            padding-top: 2px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>INTEGRALES POR SUSTITUCIÓN</h1>
+    <p class="subtitle">Desglose visual matemático sin texto descriptivo</p>
+    
+    <div class="input-group">
+        <input type="text" id="funcionInput" placeholder="Ej: (x^2 + 5)^3 * 2x">
+        <button class="btn-integrar" onclick="calcularSustitucion()">Calcular</button>
+    </div>
+
+    <div class="ejemplos-container">
+        <div class="botones-ejemplo">
+            <button class="btn-ejemplo" onclick="cargarEjemplo('(x^2 + 5)^3 * 2x')">(x^2 + 5)^3 * 2x</button>
+            <button class="btn-ejemplo" onclick="cargarEjemplo('(x^3 - 1)^5 * 3x^2')">(x^3 - 1)^5 * 3x^2</button>
+            <button class="btn-ejemplo" onclick="cargarEjemplo('(x^2 + 3)^4 * x')">(x^2 + 3)^4 * x</button>
+        </div>
+    </div>
+
+    <div id="resultado" class="resultado-box"></div>
+</div>
+
+<script>
+function cargarEjemplo(funcion) {
+    document.getElementById('funcionInput').value = funcion;
+    calcularSustitucion();
+}
+
+function simplificarFraccion(numerador, denominador) {
+    if (numerador === 0) return "0";
+    const mcd = (a, b) => b ? mcd(b, a % b) : a;
+    let divisor = Math.abs(mcd(numerador, denominador));
+    let num = numerador / divisor;
+    let den = denominador / divisor;
+    if (den < 0) { num = -num; den = -den; }
+    if (den === 1) return `${num}`;
+    return `${num}/${den}`;
+}
+
+function calcularSustitucion() {
+    const input = document.getElementById('funcionInput').value.trim();
+    const resultadoDiv = document.getElementById('resultado');
+    
+    if (!input) return;
+
+    try {
+        let partes = input.replace(/\s+/g, '').split('*');
+        let bloqueU = partes[0]; 
+        let bloqueDu = partes[1]; 
+
+        let uMatch = bloqueU.match(/\(([^)]+)\)\^([0-9]+)/);
+        if (!uMatch) {
+            resultadoDiv.innerHTML = "<div style='color:red; font-weight:bold;'>Formato requerido: (x^2 + 5)^3 * 2x</div>";
+            resultadoDiv.style.display = "block";
+            return;
+        }
+
+        let uContenido = uMatch[1]; 
+        let nExponente = parseInt(uMatch[2]); 
+
+        let coefTeoricoDu = 1;
+        let expTeoricoDu = 1;
+        
+        if (uContenido.includes('x^3')) {
+            coefTeoricoDu = 3;
+            expTeoricoDu = 2;
+        } else if (uContenido.includes('x^2')) {
+            coefTeoricoDu = 2;
+            expTeoricoDu = 1;
+        }
+
+        let coefRealDu = 1;
+        if (bloqueDu) {
+            let limpioDu = bloqueDu.replace('x^2', '').replace('x', '');
+            if (limpioDu !== "" && limpioDu !== "+") {
+                if (limpioDu === "-") coefRealDu = -1;
+                else coefRealDu = parseFloat(limpioDu);
+            }
+        }
+
+        let factorK_Numerador = coefRealDu;
+        let factorK_Denominador = coefTeoricoDu;
+        let nuevoExp = nExponente + 1;
+
+        let html = `<div style="font-weight:bold; margin-bottom:20px; color:var(--dark-yellow); font-size:18px;">&int; ${input} dx</div>`;
+        
+        // PASO 1: Definición de variables alineadas
+        html += `
+            <div class="seccion-paso">
+                <div class="titulo-paso">1. Identificación de componentes</div>
+                <div class="bloque-operacion">
+                    <span>u =</span> <span class="caja-mat">${uContenido}</span>
+                    <span style="margin: 0 10px;">|</span>
+                    <span>du =</span> <span class="caja-mat">${coefTeoricoDu}${expTeoricoDu > 1 ? 'x^'+expTeoricoDu : 'x'} dx</span>
+                </div>
+            </div>`;
+
+        // PASO 2: Cambio de variable y resolución directa en 'u'
+        html += `
+            <div class="seccion-paso">
+                <div class="titulo-paso">2. Cambio a variable 'u' e Integración</div>
+                <div class="bloque-operacion">`;
+        
+        // Si hay constante de ajuste afuera
+        if (factorK_Numerador !== factorK_Denominador) {
+            html += `
+                <div class="caja-mat">
+                    <div class="fraccion">
+                        <span class="numerador">${factorK_Numerador}</span>
+                        <span class="denominador">${factorK_Denominador}</span>
+                    </div>
+                </div>
+                <span>&int; u<sup>${nExponente}</sup> du</span>`;
+        } else {
+            html += `<span>&int; u<sup>${nExponente}</sup> du</span>`;
+        }
+
+        html += ` <span class="flecha">&rarr;</span> `;
+
+        if (factorK_Numerador !== factorK_Denominador) {
+            html += `
+                <div class="caja-mat">
+                    <div class="fraccion">
+                        <span class="numerador">${factorK_Numerador}</span>
+                        <span class="denominador">${factorK_Denominador}</span>
+                    </div>
+                </div>
+                <span style="font-size:14px; margin:0 2px;">&times;</span>`;
+        }
+
+        html += `
+                <div class="caja-mat">
+                    <div class="fraccion">
+                        <span class="numerador">u<sup>${nExponente} + 1</sup></span>
+                        <span class="denominador">${nExponente} + 1</span>
+                    </div>
+                </div>
+                <span class="flecha">&rarr;</span>
+                <div class="caja-mat">
+                    <div class="fraccion">
+                        <span class="numerador">u<sup>${nuevoExp}</sup></span>
+                        <span class="denominador">${nuevoExp}</span>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+        // PASO 3: Reemplazo final regresando a X
+        let denFinal = factorK_Denominador * nuevoExp;
+        let numFinal = factorK_Numerador;
+        let fraccionFinal = simplificarFraccion(numFinal, denFinal);
+        
+        let renderResultado = "";
+        if (fraccionFinal === "1") renderResultado = `(${uContenido})<sup>${nuevoExp}</sup>`;
+        else if (fraccionFinal === "-1") renderResultado = `-(${uContenido})<sup>${nuevoExp}</sup>`;
+        else if (fraccionFinal.includes('/')) {
+            let fPartes = fraccionFinal.split('/');
+            renderResultado = `
+                <div class="fraccion" style="font-size:18px;">
+                    <span class="numerador">${fPartes[0]}(${uContenido})<sup>${nuevoExp}</sup></span>
+                    <span class="denominador">${fPartes[1]}</span>
+                </div>`;
+        } else {
+            renderResultado = `${fraccionFinal}(${uContenido})<sup>${nuevoExp}</sup>`;
+        }
+
+        html += `<hr style="border:0; border-top:1px solid var(--border-color); margin:20px 0;">`;
+        html += `
+            <div class="seccion-paso">
+                <div class="titulo-paso">3. Reemplazo final (u &rarr; x)</div>
+                <div class="caja-mat" style="display:flex; justify-content:center; padding:12px; font-size:18px; width:calc(100% - 24px);">`;
+        html += renderResultado;
+        html += `<span style="margin-left:8px;"> + C</span></div>
+            </div>`;
+
+        resultadoDiv.innerHTML = html;
+        resultadoDiv.style.display = "block";
+
+    } catch (error) {
+        resultadoDiv.innerHTML = "<div style='color:red; font-weight:bold;'>Error de formato en la expresión.</div>";
+        resultadoDiv.style.display = "block";
+    }
+}
+</script>
+
+</body>
+</html>
